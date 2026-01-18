@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IrriCalc Pro - Système d'Irrigation Goutte-à-Goutte</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2e7d32">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- jsPDF (export PDF guide) -->
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --secondary-green: #388e3c;
+            --light-green: #c8e6c9;
+            --earth-brown: #8d6e63;
+            --light-brown: #d7ccc8;
+            --accent-blue: #0288d1;
+            --text-dark: #263238;
+            --text-light: #f5f5f5;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text-dark);
+            background-color: #f9f9f9;
+            padding-top: 76px;
+            min-height: 100vh;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-green) !important;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            transition: var(--transition);
+            border-radius: 4px;
+            margin: 0 2px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--light-green);
+            color: var(--primary-green) !important;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            border: none;
+            transition: var(--transition);
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+        
+        .section-header {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 1.25rem;
+        }
+        
+        .section-body {
+            padding: 1.5rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-green);
+            border-color: var(--secondary-green);
+        }
+        
+        .btn-outline-primary {
+            color: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+        
+        .badge-custom {
+            background-color: var(--light-green);
+            color: var(--primary-green);
+            font-weight: 500;
+            padding: 0.35rem 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 0.25rem rgba(46, 125, 50, 0.25);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(200, 230, 201, 0.3);
+        }
+        
+        .progress {
+            height: 0.75rem;
+            border-radius: 10px;
+        }
+        
+        .progress-bar {
+            background-color: var(--primary-green);
+        }
+        
+        .result-highlight {
+            background-color: var(--light-green);
+            border-left: 4px solid var(--primary-green);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+        
+        .icon-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background-color: var(--light-green);
+            border-radius: 10px;
+            margin-right: 12px;
+        }
+        
+        .search-highlight {
+            background-color: #fff9c4;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        #pdf-viewer {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            min-height: 500px;
+        }
+        
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .module-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--earth-brown);
+            color: white;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 70px;
+            }
+            
+            .section-card {
+                margin-bottom: 1rem;
+            }
+            
+            .section-body {
+                padding: 1rem;
+            }
+            
+            .display-4 {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Dark mode support */
+        [data-bs-theme="dark"] {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+        
+        [data-bs-theme="dark"] .section-card {
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+        }
+        
+        [data-bs-theme="dark"] .result-highlight {
+            background-color: #2e3d2e;
+        }
+        
+        mark {
+            background-color: #fff9c4;
+            padding: 2px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img id="logo-img" src="logo.png" alt="Logo" style="height:52px;width:auto;margin-right:10px;border-radius:6px;;padding:2px 4px;">
+                IrriCalc Pro
+            </a>
+            <input type="file" id="logo-file" accept="image/*" style="display:none;">
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#dashboard">Tableau de bord</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#calculator">Calculateur</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#equipment">Équipements</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#information">Informations</a>
+                    </li>
+                </ul>
+                
+                <!-- Search Bar -->
+                <div class="d-flex me-3">
+                    <div class="input-group">
+                        <input type="text" id="globalSearch" class="form-control" placeholder="Rechercher..." 
+                               aria-label="Recherche globale" aria-describedby="search-icon">
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Guide -->
+                <button class="btn btn-outline-success me-2" id="guideBtn" title="Infos / Guide">
+                    <i class="bi bi-info-circle"></i>
+                </button>
+                
+                <!-- Theme Toggle -->
+                <button class="btn btn-outline-secondary me-2" id="themeToggle">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="container-fluid py-4" id="content">
+        <!-- Content will be dynamically loaded here -->
+        <div class="text-center py-5" id="initial-loading">
+            <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Chargement...</span>
+            </div>
+            <p class="mt-3">Chargement de l'application...</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5 border-top">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-primary-green">IrriCalc Pro</h5>
+                    <p class="text-muted">Application expert en systèmes d'irrigation goutte-à-goutte pour l'agriculture moderne.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted mb-1">
+                        <strong>M.Sc Adlane Belouam</strong> — Inoiatech Biocybernétiques (Algérie)
+                    </p>
+                    <p class="text-muted small mb-0">
+                        Calculateur professionnel d'irrigation goutte-à-goutte • Version 1.0.1 (PWA)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GUIDE UTILISATEUR (MODAL) -->
+    <div class="modal fade" id="guideModal" tabindex="-1" aria-labelledby="guideModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-green), var(--secondary-green)); color: #fff;">
+            <div class="d-flex align-items-center gap-2">
+              <img src="logo.png" alt="Logo" style="height:38px;border-radius:8px;">
+              <h5 class="modal-title mb-0" id="guideModalLabel">IrriCalc Pro — Guide utilisateur</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="guide-content" style="line-height: 1.65;">
+            
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-primary" type="button" onclick="generateGuidePDF()"><i class="bi bi-filetype-pdf me-2"></i>Exporter le guide (PDF)</button>
+              <button class="btn btn-outline-primary" type="button" onclick="copyGuideToClipboard()"><i class="bi bi-clipboard me-2"></i>Copier le guide</button>
+            </div>
+
+            <ul class="nav nav-tabs" id="guideTabs" role="tablist">
+              <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pane-objectif" type="button" role="tab">Objectif</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-methode" type="button" role="tab">Méthode</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-parametres" type="button" role="tab">Paramètres</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-resultats" type="button" role="tab">Résultats</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-hydraulique" type="button" role="tab">Hydraulique</button></li>
+              <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-limites" type="button" role="tab">Limites</button></li>
+            </ul>
+
+            <div class="tab-content pt-3">
+              <div class="tab-pane fade show active" id="pane-objectif" role="tabpanel">
+                <h6>À qui s’adresse l’application ?</h6>
+                <p><strong>IrriCalc Pro</strong> est conçu pour les professionnels (ingénieurs irrigation, installateurs, chefs de culture, bureaux d’études). Il fournit une base fiable de <strong>pré-dimensionnement</strong> d’un système goutte-à-goutte.</p>
+                <h6>Ce que l’app permet de faire</h6>
+                <ul>
+                  <li>Estimer les <strong>besoins hydriques</strong> d’une culture (saison/jour/irrigation).</li>
+                  <li>Déterminer un <strong>débit pompe requis</strong> selon la sectorisation et le temps de pompage.</li>
+                  <li>Vérifier la <strong>cohérence goutteurs</strong> (nombre / débit/secteur) si la géométrie est renseignée.</li>
+                  <li>Estimer la <strong>pression / HMT</strong> via pertes de charge Hazen-Williams.</li>
+                </ul>
+              </div>
+
+              <div class="tab-pane fade" id="pane-methode" role="tabpanel">
+                <h6>Modèle recommandé (ET₀ × Kc)</h6>
+                <div class="p-3 rounded" style="background:#f5f7f5;border-left:4px solid var(--primary-green);">
+                  <div><strong>ETc</strong> = ET₀ × Kc</div>
+                  <div><strong>Besoins nets</strong> = max(0, ETc − pluie efficace)</div>
+                  <div><strong>Besoins bruts</strong> = Besoins nets / efficacité</div>
+                </div>
+                <p class="mt-2"><small>Rappel : <strong>1 mm sur 1 ha = 10 m³</strong>.</small></p>
+                <h6>Mode simplifié (m³/ha)</h6>
+                <p>Option disponible si vous ne disposez pas d’ET₀/Kc (moins précis).</p>
+              </div>
+
+              <div class="tab-pane fade" id="pane-parametres" role="tabpanel">
+                <h6>Paramètres essentiels</h6>
+                <ul>
+                  <li><strong>Culture</strong> : Kc (moyenne ou par stade) + durée.</li>
+                  <li><strong>Superficie (ha)</strong> : surface réellement irriguée.</li>
+                  <li><strong>Efficacité (%)</strong> : pertes + uniformité (souvent 85–92%).</li>
+                  <li><strong>Fréquence (jours)</strong> : intervalle entre irrigations (impacte la lame).</li>
+                  <li><strong>Secteurs + heures/secteur/jour</strong> : conditionne le débit requis.</li>
+                </ul>
+                <h6>Paramètres avancés</h6>
+                <ul>
+                  <li><strong>ET₀</strong> (mm/j) : auto-estimée via climat ou saisie manuelle.</li>
+                  <li><strong>Kc par stade</strong> : début / développement / plein / fin.</li>
+                  <li><strong>Pluie efficace</strong> : 0 si non comptée.</li>
+                  <li><strong>Sol</strong> : alerte si lame par irrigation trop élevée.</li>
+                </ul>
+              </div>
+
+              <div class="tab-pane fade" id="pane-resultats" role="tabpanel">
+                <h6>Lecture des résultats</h6>
+                <ul>
+                  <li><strong>Besoins saison (m³)</strong> : volume brut estimé pour le cycle.</li>
+                  <li><strong>Débit requis (m³/h)</strong> : débit moyen pour tenir le planning (secteurs).</li>
+                  <li><strong>Volume par irrigation</strong> : volume selon fréquence.</li>
+                  <li><strong>Alerte sol</strong> : si la lame dépasse le seuil indicatif.</li>
+                </ul>
+                <p>Si vous renseignez les espacements + débit goutteur, l’app compare le débit réel du réseau au débit requis.</p>
+              </div>
+
+              <div class="tab-pane fade" id="pane-hydraulique" role="tabpanel">
+                <h6>Pression / HMT (estimation)</h6>
+                <ul>
+                  <li>Pertes de charge principales/secondaires : <strong>Hazen‑Williams</strong>.</li>
+                  <li>Latéral : débit moyen ≈ 0.35×Q (débit diminue le long du latéral).</li>
+                  <li><strong>HMT</strong> = élévation + pertes + pression goutteur (bar→mCE).</li>
+                </ul>
+                <div class="p-3 rounded" style="background:#f5f7f5;border-left:4px solid var(--accent-blue);">
+                  <div><strong>HMT (mCE)</strong> ≈ Élévation + pertes filtre + pertes accessoires + pertes conduites + (pression goutteur × 10.2)</div>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="pane-limites" role="tabpanel">
+                <h6>Limites & bonnes pratiques</h6>
+                <ul>
+                  <li>Valider par mesures terrain et essais.</li>
+                  <li>ET₀ et Kc varient selon région/saison/variété.</li>
+                  <li>Pertes de charge indicatives : terrain complexe → étude complète.</li>
+                  <li>Qualité d’eau : filtration + maintenance indispensables.</li>
+                </ul>
+                <div class="mt-3 p-3 rounded" style="background:#fff;border:1px solid #eee;">
+                  <strong>Signature :</strong> M.Sc Adlane Belouam — Inoiatech Biocybernétiques — Algérie
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main Application Script -->
+    <script>
+        // =============================================
+        // CORE APPLICATION OBJECTS AND CONFIGURATION
+        // =============================================
+        
+        // Application state
+        const AppState = {
+            currentPage: 'dashboard',
+            searchQuery: '',
+            theme: 'light',
+            language: 'fr',
+            data: {
+                crops: [],
+                equipment: [],
+                climate: []
+            },
+            userData: {
+                calculations: [],
+                savedProjects: []
+            }
+        };
+
+        // Module registry - stores all page rendering functions
+        const pages = {
+            'dashboard': renderDashboard,
+            'calculator': renderCalculator,
+            'equipment': renderEquipment,
+            'information': renderInformation,
+            'not-found': renderNotFound
+        };
+
+        // Module initialization functions - executed after page load
+        const initFunctions = {
+            'dashboard': initDashboard,
+            'calculator': initCalculator,
+            'equipment': initEquipment
+        };
+
+        // Data samples
+        const sampleData = {
+            crops: [
+                { id: 1, name: "Tomates", category: "Maraîchage", waterNeed: 600, spacing: 40, kc: [0.4, 0.8, 1.2, 0.8], duration: 90 },
+                { id: 2, name: "Salade", category: "Maraîchage", waterNeed: 300, spacing: 25, kc: [0.7, 1.0, 0.95], duration: 60 },
+                { id: 3, name: "Maïs", category: "Grandes cultures", waterNeed: 700, spacing: 75, kc: [0.3, 0.8, 1.2, 0.6], duration: 120 },
+                { id: 4, name: "Agrumes", category: "Arboriculture", waterNeed: 900, spacing: 500, kc: [0.7, 0.8, 0.9, 0.8], duration: 365 },
+                { id: 5, name: "Vigne", category: "Arboriculture", waterNeed: 500, spacing: 300, kc: [0.3, 0.7, 0.9, 0.5], duration: 180 },
+                { id: 6, name: "Pomme de terre", category: "Grandes cultures", waterNeed: 650, spacing: 75, kc: [0.45, 0.75, 1.10, 0.85], duration: 110 },
+                { id: 7, name: "Luzerne (fourrage)", category: "Fourragères & Grandes cultures", waterNeed: 1200, spacing: 20, kc: [0.70, 1.05, 1.15, 1.05], duration: 300 },
+                { id: 8, name: "Orge (fourrage/grain)", category: "Fourragères & Grandes cultures", waterNeed: 450, spacing: 15, kc: [0.30, 0.75, 1.05, 0.35], duration: 130 },
+                { id: 9, name: "Blé (grain)", category: "Fourragères & Grandes cultures", waterNeed: 500, spacing: 15, kc: [0.35, 0.75, 1.10, 0.40], duration: 150 }
+],
+            equipment: [
+                { id: 1, name: "Goutteur 2L/h", type: "goutteur", price: 0.45, flow: 2, lifespan: 5 },
+                { id: 2, name: "Goutteur 4L/h", type: "goutteur", price: 0.55, flow: 4, lifespan: 5 },
+                { id: 3, name: "Tuyau PE 16mm", type: "tuyau", price: 0.85, diameter: 16, lifespan: 10 },
+                { id: 4, name: "Filtre disques", type: "filtre", price: 450, capacity: 20, lifespan: 7 },
+                { id: 5, name: "Pompe 1.5kW", type: "pompe", price: 1200, power: 1.5, lifespan: 10 }
+            ],
+            soilTypes: ["Argileux", "Limonieux", "Sableux", "Argilo-limoneux"],
+            climates: ["Méditerranéen", "Semi-aride", "Saharien", "Montagnard"]
+        };
+
+        // =============================================
+        // CORE ROUTER AND PAGE LOADING SYSTEM
+        // =============================================
+        
+        function loadPage(pageId = null) {
+            // Hide initial loading
+            const initialLoading = document.getElementById('initial-loading');
+            if (initialLoading) {
+                initialLoading.style.display = 'none';
+            }
+            
+            // Determine which page to load
+            if (!pageId) {
+                pageId = window.location.hash.substring(1) || 'dashboard';
+            }
+            
+            AppState.currentPage = pageId;
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${pageId}`) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Get the rendering function for this page
+            const renderFunction = pages[pageId] || pages['not-found'];
+            
+            // Render the page
+            document.getElementById('content').innerHTML = renderFunction();
+            
+            // Initialize the page if there's an init function
+            if (initFunctions[pageId]) {
+                setTimeout(() => initFunctions[pageId](), 10);
+            }
+            
+            // Apply search highlighting if there's a search query
+            if (AppState.searchQuery) {
+                setTimeout(() => highlightSearchTerms(AppState.searchQuery), 100);
+            }
+            
+            // Update browser history
+            if (window.location.hash.substring(1) !== pageId) {
+                window.location.hash = pageId;
+            }
+        }
+
+        function renderNotFound() {
+            return `
+                <div class="row justify-content-center">
+                    <div class="col-md-8 col-lg-6">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <h1 class="h3 mb-0">Page non trouvée</h1>
+                            </div>
+                            <div class="section-body text-center py-5">
+                                <i class="bi bi-exclamation-triangle text-warning display-1 mb-4"></i>
+                                <h2 class="h4 mb-3">Page introuvable</h2>
+                                <p class="text-muted mb-4">
+                                    La page que vous recherchez n'existe pas ou a été déplacée.
+                                </p>
+                                <a href="#dashboard" class="btn btn-primary">
+                                    <i class="bi bi-house-door me-2"></i>Retour au tableau de bord
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================
+        // CORE PAGE RENDERING FUNCTIONS
+        // =============================================
+        
+        function renderDashboard() {
+            const recentCalculations = AppState.userData.calculations.slice(0, 3);
+            
+            return `
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <h1 class="h3 mb-0">
+                                    <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+                                </h1>
+                                <p class="mb-0 opacity-75">Gestion des systèmes d'irrigation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="section-card mb-4">
+                            <div class="section-body">
+                                <h3 class="h5 mb-4">Bienvenue dans IrriCalc Pro</h3>
+                                <p>
+                                    Cette application vous permet de concevoir, calculer et optimiser vos systèmes 
+                                    d'irrigation goutte-à-goutte selon vos cultures, votre superficie et vos équipements.
+                                </p>
+                                
+                                <div class="row mt-4">
+                                    <div class="col-md-6 mb-3">
+                                        <div class="d-flex align-items-center p-3 border rounded">
+                                            <div class="icon-wrapper">
+                                                <i class="bi bi-calculator text-primary-green fs-4"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="h6 mb-1">Calculateur intelligent</h4>
+                                                <p class="text-muted small mb-0">Calculez vos besoins en eau et dimensionnez votre système</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="d-flex align-items-center p-3 border rounded">
+                                            <div class="icon-wrapper">
+                                                <i class="bi bi-tools text-primary-green fs-4"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="h6 mb-1">Catalogue d'équipements</h4>
+                                                <p class="text-muted small mb-0">Sélectionnez les composants adaptés à votre projet</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="d-flex align-items-center p-3 border rounded">
+                                            <div class="icon-wrapper">
+                                                <i class="bi bi-info-circle text-primary-green fs-4"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="h6 mb-1">Base de connaissances</h4>
+                                                <p class="text-muted small mb-0">Informations techniques et guides d'installation</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="d-flex align-items-center p-3 border rounded">
+                                            <div class="icon-wrapper">
+                                                <i class="bi bi-droplet text-primary-green fs-4"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="h6 mb-1">Gestion de l'eau</h4>
+                                                <p class="text-muted small mb-0">Optimisez votre consommation d'eau</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-card">
+                            <div class="section-body">
+                                <h3 class="h5 mb-4">Derniers calculs</h3>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                            <input type="text" class="form-control" id="calcSearch" placeholder="Rechercher (culture, date, surface, m³)…">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <select class="form-select" id="calcSort">
+                                            <option value="date_desc" selected>Date (récent → ancien)</option>
+                                            <option value="date_asc">Date (ancien → récent)</option>
+                                            <option value="crop_asc">Culture (A → Z)</option>
+                                            <option value="crop_desc">Culture (Z → A)</option>
+                                            <option value="area_desc">Superficie (grande → petite)</option>
+                                            <option value="area_asc">Superficie (petite → grande)</option>
+                                            <option value="water_desc">Besoins eau (haut → bas)</option>
+                                            <option value="water_asc">Besoins eau (bas → haut)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-outline-secondary w-100" id="calcReset" title="Réinitialiser filtres"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <button class="btn btn-sm btn-outline-danger" onclick="clearAllCalculations()">🗑️ Effacer l’historique des calculs</button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="clearAllProjects()">🗑️ Effacer les projets équipements</button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="exportUserData()">⬇️ Exporter (JSON)</button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="triggerImportUserData()">⬆️ Importer (JSON)</button>
+                                    <input type="file" id="importUserDataFile" accept="application/json" style="display:none;">
+                                </div>
+                                ${(AppState.userData.calculations && AppState.userData.calculations.length) ? 
+                                    `<div class="table-responsive" id="calcTableWrap">
+                                        <table class="table table-hover align-middle">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Culture</th>
+                                                    <th>Superficie</th>
+                                                    <th>Besoins eau</th>
+                                                    <th class="text-end">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="calcTbody"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="text-muted small" id="calcCount"></div>` :
+                                    `<div class="text-center py-4"><p class="text-muted">Aucun calcul enregistré</p>
+                                    <a href="#calculator" class="btn btn-sm btn-primary mt-2">Faire un premier calcul</a></div>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4">
+                        <div class="section-card mb-4">
+                            <div class="section-body">
+                                <h3 class="h5 mb-4">Accès rapide</h3>
+                                <div class="d-grid gap-2">
+                                    <a href="#calculator" class="btn btn-outline-primary text-start">
+                                        <i class="bi bi-calculator me-2"></i>Nouveau calcul
+                                    </a>
+                                    <a href="#equipment" class="btn btn-outline-primary text-start">
+                                        <i class="bi bi-tools me-2"></i>Sélection d'équipements
+                                    </a>
+                                    <a href="#information" class="btn btn-outline-primary text-start">
+                                        <i class="bi bi-book me-2"></i>Guide d'installation
+                                    </a>
+                                    <button class="btn btn-outline-primary text-start" onclick="showComingSoon()">
+                                        <i class="bi bi-upload me-2"></i>Importer un projet
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-card">
+                            <div class="section-body">
+                                <h3 class="h5 mb-4">Statistiques</h3>
+                                <div class="mb-3">
+                                    <p class="mb-1">Cultures disponibles <span class="badge bg-primary float-end">${sampleData.crops.length}</span></p>
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: ${(sampleData.crops.length/10)*100}%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <p class="mb-1">Équipements catalogués <span class="badge bg-primary float-end">${sampleData.equipment.length}</span></p>
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: ${(sampleData.equipment.length/20)*100}%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-0">
+                                    <p class="mb-1">Calculs enregistrés <span class="badge bg-primary float-end">${AppState.userData.calculations.length}</span></p>
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: ${Math.min((AppState.userData.calculations.length/5)*100, 100)}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCalculator() {
+            return `
+                <div class="row">
+                    <div class="col-12">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <h1 class="h3 mb-0">
+                                    <i class="bi bi-calculator me-2"></i>Calculateur d'irrigation
+                                </h1>
+                                <p class="mb-0 opacity-75">Calculez vos besoins en eau et dimensionnez votre système</p>
+                            </div>
+                            <div class="section-body">
+                                <form id="irrigationCalculator">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="cropType" class="form-label">Type de culture</label>
+                                            <select class="form-select" id="cropType" required>
+                                                <option value="">Sélectionnez une culture</option>
+                                                ${sampleData.crops.map(crop => 
+                                                    `<option value="${crop.id}">${crop.name}</option>`
+                                                ).join('')}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="area" class="form-label">Superficie (hectares)</label>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" id="area" 
+                                                       min="0.1" max="1000" step="0.1" value="1" required>
+                                                <span class="input-group-text">ha</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="soilType" class="form-label">Type de sol</label>
+                                            <select class="form-select" id="soilType">
+                                                <option value="">Sélectionnez un type de sol</option>
+                                                ${sampleData.soilTypes.map(soil => 
+                                                    `<option value="${soil}">${soil}</option>`
+                                                ).join('')}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="climate" class="form-label">Climat régional</label>
+                                            <select class="form-select" id="climate">
+                                                <option value="">Sélectionnez un climat</option>
+                                                ${sampleData.climates.map(climate => 
+                                                    `<option value="${climate}">${climate}</option>`
+                                                ).join('')}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="irrigationFrequency" class="form-label">Fréquence d'irrigation (jours)</label>
+                                            <input type="number" class="form-control" id="irrigationFrequency" 
+                                                   min="1" max="30" value="3">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="irrigationSystem" class="form-label">Système d’irrigation</label>
+                                            <select class="form-select" id="irrigationSystem">
+                                                <option value="drip" selected>Goutte-à-goutte</option>
+                                                <option value="pivot">Pivot (aspersion)</option>
+                                                <option value="sprinkler">Aspersion (rampes / canons)</option>
+                                                <option value="surface">Surface (gravitaire)</option>
+                                            </select>
+                                            <small class="text-muted">Ajuste les valeurs recommandées (efficacité & cohérence).</small>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="efficiency" class="form-label">Efficacité du système (%)</label>
+                                            <input type="range" class="form-range" id="efficiency" min="70" max="95" value="85">
+                                            <div class="d-flex justify-content-between">
+                                                <small>70%</small>
+                                                <small id="efficiencyValue">85%</small>
+                                                <small>95%</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="accordion mt-2" id="advancedIrrigation">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header" id="headingAdvanced">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAdvanced" aria-expanded="false" aria-controls="collapseAdvanced">
+                                                    <i class="bi bi-sliders me-2"></i>Paramètres avancés (pour plus de précision)
+                                                </button>
+                                            </h2>
+                                            <div id="collapseAdvanced" class="accordion-collapse collapse" aria-labelledby="headingAdvanced" data-bs-parent="#advancedIrrigation">
+                                                <div class="accordion-body">
+                                                    <div class="row">
+                                                        <div class="col-md-4 mb-3">
+                                                            <label for="eto" class="form-label">ET₀ (mm/jour)</label>
+                                                            <input type="number" class="form-control" id="eto" min="1" max="15" step="0.1" placeholder="Ex: 5.5">
+                                                            <small class="text-muted">Si vide: estimé via climat</small>
+                                                        </div>
+                                                        <div class="col-md-4 mb-3">
+                                                            <label for="kcStage" class="form-label">Stade cultural (Kc)</label>
+                                                            <select class="form-select" id="kcStage">
+                                                                <option value="avg" selected>Moyenne saison</option>
+                                                                <option value="0">Début</option>
+                                                                <option value="1">Développement</option>
+                                                                <option value="2">Plein développement</option>
+                                                                <option value="3">Fin</option>
+                                                            </select>
+                                                            <small class="text-muted">Basé sur Kc de référence</small>
+                                                        </div>
+                                                        <div class="col-md-4 mb-3">
+                                                            <label for="rainEffective" class="form-label">Pluie efficace (mm/jour)</label>
+                                                            <input type="number" class="form-control" id="rainEffective" min="0" max="20" step="0.1" value="0">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-4 mb-3">
+                                                            <label for="sectors" class="form-label">Nombre de secteurs</label>
+                                                            <input type="number" class="form-control" id="sectors" min="1" max="50" value="1">
+                                                        </div>
+                                                        <div class="col-md-4 mb-3">
+                                                            <label for="hoursPerSector" class="form-label">Heures / secteur / jour</label>
+                                                            <input type="number" class="form-control" id="hoursPerSector" min="0.25" max="24" step="0.25" value="2">
+                                                            <small class="text-muted">Temps de pompage quotidien par secteur</small>
+                                                        </div>
+                                                        <div class="col-md-4 mb-3">
+                                                            <label class="form-label">Hydraulique (goutte-à-goutte)</label>
+                                                            <div class="input-group mb-2">
+                                                                <span class="input-group-text">Débit goutteur</span>
+                                                                <input type="number" class="form-control" id="emitterFlow" min="0.5" max="20" step="0.1" value="2">
+                                                                <span class="input-group-text">L/h</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-4 mb-3">
+                                                            <label for="rowSpacing" class="form-label">Espacement rangs (m)</label>
+                                                            <input type="number" class="form-control" id="rowSpacing" min="0.2" max="10" step="0.05" placeholder="Ex: 1.5">
+                                                        </div>
+                                                        <div class="col-md-4 mb-3">
+                                                            <label for="emitterSpacing" class="form-label">Espacement goutteurs (m)</label>
+                                                            <input type="number" class="form-control" id="emitterSpacing" min="0.1" max="2" step="0.05" placeholder="Ex: 0.3">
+                                                        </div>
+                                                        <div class="col-md-4 mb-3">
+                                                            <label class="form-label">Option</label>
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox" id="useLegacyWaterNeed">
+                                                                <label class="form-check-label" for="useLegacyWaterNeed">Utiliser besoins fixes (m³/ha)</label>
+                                                            </div>
+                                                            <small class="text-muted">Sinon: ET₀×Kc (recommandé)</small>
+                                                        </div>
+                                                    </div>
+
+
+
+                                                    <hr class="my-3">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="bi bi-speedometer2 me-2 text-primary-green"></i>
+                                                        <strong>Dimensionnement pression & pertes de charge (estimation)</strong>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="emitterPressureBar" class="form-label">Pression au goutteur (bar)</label>
+                                                            <input type="number" class="form-control" id="emitterPressureBar" min="0.3" max="3" step="0.1" value="1.0">
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="elevation" class="form-label">Hauteur géométrique (m)</label>
+                                                            <input type="number" class="form-control" id="elevation" min="0" max="200" step="0.5" value="0">
+                                                            <small class="text-muted">Différence altitude pompe → point le plus haut</small>
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="hazenC" class="form-label">Coeff. Hazen-Williams (C)</label>
+                                                            <input type="number" class="form-control" id="hazenC" min="80" max="170" step="1" value="150">
+                                                            <small class="text-muted">PE/PVC neuf ≈ 140–150</small>
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="lateralsPerSector" class="form-label">Latéraux / secteur</label>
+                                                            <input type="number" class="form-control" id="lateralsPerSector" min="1" max="10000" step="1" value="10">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="mainLength" class="form-label">Longueur conduite principale (m)</label>
+                                                            <input type="number" class="form-control" id="mainLength" min="0" max="5000" step="1" placeholder="Ex: 120">
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="mainDiam" class="form-label">Diamètre principal (mm)</label>
+                                                            <input type="number" class="form-control" id="mainDiam" min="10" max="250" step="1" placeholder="Ex: 63">
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="subLength" class="form-label">Longueur secondaire (m)</label>
+                                                            <input type="number" class="form-control" id="subLength" min="0" max="5000" step="1" placeholder="Ex: 80">
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="subDiam" class="form-label">Diamètre secondaire (mm)</label>
+                                                            <input type="number" class="form-control" id="subDiam" min="10" max="200" step="1" placeholder="Ex: 50">
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="lateralLength" class="form-label">Longueur latéral (m)</label>
+                                                            <input type="number" class="form-control" id="lateralLength" min="0" max="500" step="1" placeholder="Ex: 60">
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="lateralDiam" class="form-label">Diamètre latéral (mm)</label>
+                                                            <input type="number" class="form-control" id="lateralDiam" min="6" max="32" step="1" placeholder="Ex: 16">
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="filterLoss" class="form-label">Pertes filtre (m)</label>
+                                                            <input type="number" class="form-control" id="filterLoss" min="0" max="30" step="0.5" value="5">
+                                                        </div>
+                                                        <div class="col-md-3 mb-3">
+                                                            <label for="fittingsLoss" class="form-label">Pertes accessoires (m)</label>
+                                                            <input type="number" class="form-control" id="fittingsLoss" min="0" max="30" step="0.5" value="2">
+                                                            <small class="text-muted">Vannes, coudes, Venturi, etc.</small>
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted">Note: pertes de charge estimées par Hazen-Williams. Pour le latéral, on applique un facteur de débit moyen (≈0.35×Q) car le débit diminue le long de la ligne.</small>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between mt-4">
+                                        <button type="reset" class="btn btn-outline-secondary">
+                                            <i class="bi bi-arrow-clockwise me-2"></i>Réinitialiser
+                                        </button>
+                                        <button type="button" id="calculateBtn" class="btn btn-primary">
+                                            <i class="bi bi-calculator me-2"></i>Calculer
+                                        </button>
+                                    </div>
+                                </form>
+                                
+                                <div id="calculationResults" class="mt-5" style="display: none;">
+                                    <h3 class="h5 mb-4">Résultats du calcul</h3>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="result-highlight">
+                                                <h4 class="h6">Besoins en eau totaux</h4>
+                                                <p class="display-6 text-primary-green mb-0" id="totalWaterNeed">0 m³</p>
+                                                <small class="text-muted">Pour la saison complète</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <div class="result-highlight">
+                                                <h4 class="h6">Débit nécessaire</h4>
+                                                <p class="display-6 text-primary-green mb-0" id="requiredFlow">0 m³/h</p>
+                                                <small class="text-muted">Débit du système</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" id="hydraulicResults" style="display:none;">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="result-highlight">
+                                                <h4 class="h6">Hauteur manométrique estimée</h4>
+                                                <p class="display-6 text-primary-green mb-0" id="pumpHead">0 m</p>
+                                                <small class="text-muted">Total (élévation + pertes + pression goutteur)</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <div class="result-highlight">
+                                                <h4 class="h6">Pression pompe estimée</h4>
+                                                <p class="display-6 text-primary-green mb-0" id="pumpPressure">0 bar</p>
+                                                <small class="text-muted">Approx. au refoulement</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="card border-0 bg-light">
+                                                <div class="card-body">
+                                                    <h5 class="card-title">Recommandations</h5>
+                                                    <ul class="mb-0" id="recommendations">
+                                                        <li>Calculez d'abord vos besoins en eau</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-4">
+                                        <button type="button" id="saveCalculation" class="btn btn-outline-primary">
+                                            <i class="bi bi-save me-2"></i>Enregistrer ce calcul
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary ms-2" onclick="showComingSoon()">
+                                            <i class="bi bi-download me-2"></i>Exporter en PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEquipment() {
+            return `
+                <div class="row">
+                    <div class="col-12">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <h1 class="h3 mb-0">
+                                    <i class="bi bi-tools me-2"></i>Catalogue d'équipements
+                                </h1>
+                                <p class="mb-0 opacity-75">Sélectionnez les composants pour votre système d'irrigation</p>
+                            </div>
+                            <div class="section-body">
+                                <div class="row mb-4">
+                                    <div class="col-md-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-search"></i>
+                                            </span>
+                                            <input type="text" class="form-control" id="equipmentSearch" 
+                                                   placeholder="Rechercher un équipement...">
+                                            <button class="btn btn-outline-secondary" type="button" id="clearEquipmentSearch">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <select class="form-select" id="equipmentFilter">
+                                            <option value="all">Tous les équipements</option>
+                                            <option value="goutteur">Goutteurs</option>
+                                            <option value="tuyau">Tuyaux</option>
+                                            <option value="filtre">Filtres</option>
+                                            <option value="pompe">Pompes</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row" id="equipmentList">
+                                    ${sampleData.equipment.map(item => `
+                                        <div class="col-md-6 col-lg-4 mb-4 equipment-item" data-type="${item.type}">
+                                            <div class="card h-100 border-0 shadow-sm">
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <h5 class="card-title mb-0">${item.name}</h5>
+                                                        <span class="badge badge-custom">${item.type}</span>
+                                                    </div>
+                                                    <p class="card-text text-muted small">
+                                                        ${item.type === 'goutteur' ? `Débit: ${item.flow}L/h` : ''}
+                                                        ${item.type === 'tuyau' ? `Diamètre: ${item.diameter}mm` : ''}
+                                                        ${item.type === 'filtre' ? `Capacité: ${item.capacity}m³/h` : ''}
+                                                        ${item.type === 'pompe' ? `Puissance: ${item.power}kW` : ''}
+                                                    </p>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="h5 text-primary-green mb-0">${item.price} €</span>
+                                                        <small class="text-muted">Durée de vie: ${item.lifespan} ans</small>
+                                                    </div>
+                                                </div>
+                                                <div class="card-footer bg-white border-0 pt-0">
+                                                    <button class="btn btn-sm btn-outline-primary w-100 add-to-project" data-id="${item.id}">
+                                                        <i class="bi bi-plus-circle me-1"></i>Ajouter au projet
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                
+                                <div class="row mt-5">
+                                    <div class="col-12">
+                                        <div class="section-card">
+                                            <div class="section-body">
+                                                <h3 class="h5 mb-4">Mon projet d'irrigation</h3>
+                                                <div id="projectEquipment" class="mb-3">
+                                                    <p class="text-muted">Aucun équipement sélectionné</p>
+                                                </div>
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <strong>Total estimé:</strong> <span id="projectTotal">0</span> €
+                                                    </div>
+                                                    <div>
+                                                        <button type="button" id="clearProject" class="btn btn-outline-secondary btn-sm">
+                                                            Vider le projet
+                                                        </button>
+                                                        <button type="button" id="saveProject" class="btn btn-primary btn-sm ms-2">
+                                                            Enregistrer le projet
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderInformation() {
+            return `
+                <div class="row">
+                    <div class="col-12">
+                        <div class="section-card">
+                            <div class="section-header">
+                                <h1 class="h3 mb-0">
+                                    <i class="bi bi-info-circle me-2"></i>Informations techniques
+                                </h1>
+                                <p class="mb-0 opacity-75">Base de connaissances sur les systèmes d'irrigation goutte-à-goutte</p>
+                            </div>
+                            <div class="section-body">
+                                <div class="accordion" id="infoAccordion">
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                                Principes du goutte-à-goutte
+                                            </button>
+                                        </h2>
+                                        <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#infoAccordion">
+                                            <div class="accordion-body">
+                                                <p>L'irrigation goutte-à-goutte est une méthode d'irrigation localisée qui apporte l'eau directement à la racine des plantes.</p>
+                                                <h6>Avantages :</h6>
+                                                <ul>
+                                                    <li>Économie d'eau (jusqu'à 60% par rapport aux méthodes traditionnelles)</li>
+                                                    <li>Réduction du ruissellement et de l'évaporation</li>
+                                                    <li>Meilleure croissance des plantes</li>
+                                                    <li>Réduction des mauvaises herbes</li>
+                                                    <li>Possibilité de fertirrigation</li>
+                                                </ul>
+                                                <h6>Inconvénients :</h6>
+                                                <ul>
+                                                    <li>Coût initial plus élevé</li>
+                                                    <li>Risque de colmatage des goutteurs</li>
+                                                    <li>Nécessite une filtration efficace</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                                Guide d'installation
+                                            </button>
+                                        </h2>
+                                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#infoAccordion">
+                                            <div class="accordion-body">
+                                                <h6>Étapes d'installation :</h6>
+                                                <ol>
+                                                    <li><strong>Étude préalable :</strong> Analyse du sol, topographie, source d'eau</li>
+                                                    <li><strong>Dimensionnement :</strong> Calcul des besoins en eau et débit nécessaire</li>
+                                                    <li><strong>Choix des équipements :</strong> Pompe, filtre, tuyaux, goutteurs</li>
+                                                    <li><strong>Installation :</strong> Pose des tuyaux principaux et secondaires</li>
+                                                    <li><strong>Pose des goutteurs :</strong> Placement selon l'espacement des cultures</li>
+                                                    <li><strong>Tests :</strong> Vérification de la pression et du débit</li>
+                                                    <li><strong>Programmation :</strong> Réglage de l'automate d'irrigation</li>
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                                Tableau des besoins en eau
+                                            </button>
+                                        </h2>
+                                        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#infoAccordion">
+                                            <div class="accordion-body">
+                                                <div class="table-responsive">
+                                                    <table class="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Culture</th>
+                                                                <th>Besoins en eau (m³/ha)</th>
+                                                                <th>Espacement (cm)</th>
+                                                                <th>Durée (jours)</th>
+                                                            
+                                        <th scope="col" class="text-end">Actions</th>
+</tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            ${sampleData.crops.map(crop => `
+                                                                <tr>
+                                                                    <td>${crop.name}</td>
+                                                                    <td>${crop.waterNeed}</td>
+                                                                    <td>${crop.spacing}</td>
+                                                                    <td>${crop.duration}</td>
+                                                                </tr>
+                                                            `).join('')}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                                Maintenance et dépannage
+                                            </button>
+                                        </h2>
+                                        <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#infoAccordion">
+                                            <div class="accordion-body">
+                                                <h6>Maintenance préventive :</h6>
+                                                <ul>
+                                                    <li>Nettoyage régulier des filtres</li>
+                                                    <li>Vérification de la pression</li>
+                                                    <li>Inspection des goutteurs (colmatage)</li>
+                                                    <li>Nettoyage des lignes d'irrigation</li>
+                                                </ul>
+                                                <h6>Problèmes courants :</h6>
+                                                <ul>
+                                                    <li><strong>Pression insuffisante :</strong> Vérifier la pompe et les fuites</li>
+                                                    <li><strong>Goutteurs bouchés :</strong> Nettoyer ou remplacer les goutteurs</li>
+                                                    <li><strong>Débit inégal :</strong> Vérifier la pente et la pression</li>
+                                                    <li><strong>Fuite d'eau :</strong> Réparer les connexions endommagées</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mt-5">
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card border-0 bg-light h-100">
+                                            <div class="card-body">
+                                                <h5 class="card-title">
+                                                    <i class="bi bi-calculator text-primary-green me-2"></i>Calculs économiques
+                                                </h5>
+                                                <p class="card-text">
+                                                    Calculateur de retour sur investissement (ROI) pour les systèmes d'irrigation.
+                                                    Évaluez le temps d'amortissement de votre installation.
+                                                </p>
+                                                <a href="#calculator" class="btn btn-sm btn-outline-primary">
+                                                    Accéder au calculateur
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-4">
+                                        <div class="card border-0 bg-light h-100">
+                                            <div class="card-body">
+                                                <h5 class="card-title">
+                                                    <i class="bi bi-award text-primary-green me-2"></i>Subventions et aides
+                                                </h5>
+                                                <p class="card-text">
+                                                    Informations sur les aides disponibles pour l'installation de systèmes
+                                                    d'irrigation économes en eau.
+                                                </p>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="showComingSoon()">
+                                                    En savoir plus
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================
+        // PAGE INITIALIZATION FUNCTIONS
+        // =============================================
+        
+        
+        // =============================================
+        // DASHBOARD: FILTRE / TRI DES CALCULS
+        // =============================================
+        function parseNumberSafe(v) {
+            const n = parseFloat(String(v).replace(',', '.'));
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function getCalcSortKey(sort) {
+            const [key, dir] = String(sort || 'date_desc').split('_');
+            return { key, dir: dir || 'desc' };
+        }
+
+        function calcMatchesQuery(calc, q) {
+            if (!q) return true;
+            const s = q.trim().toLowerCase();
+            const hay = [
+                calc.date,
+                calc.crop,
+                calc.area,
+                calc.waterNeed,
+                calc.system,
+                calc.climate,
+                calc.soil
+            ].filter(Boolean).join(' ').toLowerCase();
+            return hay.includes(s);
+        }
+
+        function sortCalculations(list, sortValue) {
+            const { key, dir } = getCalcSortKey(sortValue);
+            const sign = (dir === 'asc') ? 1 : -1;
+
+            return list.sort((a, b) => {
+                if (key === 'date') {
+                    // date stored as string; try to parse YYYY-MM-DD else fallback
+                    const da = Date.parse(a.date) || 0;
+                    const db = Date.parse(b.date) || 0;
+                    return (da - db) * sign;
+                }
+                if (key === 'crop') {
+                    const ca = (a.crop || '').toLowerCase();
+                    const cb = (b.crop || '').toLowerCase();
+                    return ca.localeCompare(cb) * sign;
+                }
+                if (key === 'area') {
+                    return (parseNumberSafe(a.area) - parseNumberSafe(b.area)) * sign;
+                }
+                if (key === 'water') {
+                    return (parseNumberSafe(a.waterNeed) - parseNumberSafe(b.waterNeed)) * sign;
+                }
+                return 0;
+            });
+        }
+
+        function ensureCalcIds() {
+            const list = AppState.userData.calculations || [];
+            let changed = false;
+            list.forEach(c => {
+                if (!c.id) { c.id = Date.now() + Math.floor(Math.random() * 1000); changed = true; }
+            });
+            if (changed) {
+                AppState.userData.calculations = list;
+                try { localStorage.setItem('irrigationCalculations', JSON.stringify(list)); } catch(e) {}
+            }
+        }
+
+        function updateCalculationsTable() {
+            const tbody = document.getElementById('calcTbody');
+            const count = document.getElementById('calcCount');
+            const qEl = document.getElementById('calcSearch');
+            const sortEl = document.getElementById('calcSort');
+
+            // If dashboard is not in DOM yet, exit
+            if (!tbody) return;
+
+            ensureCalcIds();
+
+            const q = (qEl?.value || '').trim();
+            const sort = (sortEl?.value || 'date_desc');
+
+            const all = (AppState.userData.calculations || []).slice();
+            const filtered = all.filter(c => calcMatchesQuery(c, q));
+            const sorted = sortCalculations(filtered, sort);
+
+            // Build rows
+            tbody.innerHTML = sorted.map(c => {
+                const area = (c.area != null) ? `${c.area} ha` : '';
+                const water = (c.waterNeed != null) ? `${c.waterNeed} m³` : '';
+                const date = c.date || '';
+                const crop = c.crop || '';
+                const id = c.id;
+
+                return `<tr>
+                            <td>${date}</td>
+                            <td>${crop}</td>
+                            <td>${area}</td>
+                            <td>${water}</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger" title="Supprimer" onclick="deleteCalculation('${id}')">🗑️</button>
+                            </td>
+                        </tr>`;
+            }).join('');
+
+            if (count) {
+                count.textContent = `${sorted.length} résultat(s) affiché(s) / ${all.length} au total`;
+            }
+
+            // Empty state when search yields nothing
+            if (sorted.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">Aucun résultat</td></tr>`;
+            }
+        }
+
+        function initDashboard() {
+            const importFile = document.getElementById("importUserDataFile");
+            if (importFile) {
+                importFile.addEventListener("change", () => {
+                    const file = importFile.files && importFile.files[0];
+                    if (file) handleImportUserData(file);
+                    importFile.value = "";
+                });
+            }
+            // Dashboard-specific initialization
+            const calcSearch = document.getElementById('calcSearch');
+            const calcSort = document.getElementById('calcSort');
+            const calcReset = document.getElementById('calcReset');
+            if (calcSearch) calcSearch.addEventListener('input', updateCalculationsTable);
+            if (calcSort) calcSort.addEventListener('change', updateCalculationsTable);
+            if (calcReset) calcReset.addEventListener('click', () => {
+                if (calcSearch) calcSearch.value = '';
+                if (calcSort) calcSort.value = 'date_desc';
+                updateCalculationsTable();
+            });
+            updateCalculationsTable();
+            console.log("Dashboard initialized");
+        }
+
+        
+        function buildCropOptions() {
+            const cropSelect = document.getElementById('cropType');
+            if (!cropSelect) return;
+
+            // Group crops by category
+            const groups = {};
+            (sampleData.crops || []).forEach(c => {
+                const cat = c.category || "Autres";
+                if (!groups[cat]) groups[cat] = [];
+                groups[cat].push(c);
+            });
+
+            // Sort categories and crops
+            const catOrder = ["Maraîchage", "Arboriculture", "Grandes cultures", "Fourragères & Grandes cultures", "Autres"];
+            const cats = Object.keys(groups).sort((a,b) => {
+                const ia = catOrder.indexOf(a); const ib = catOrder.indexOf(b);
+                if (ia === -1 && ib === -1) return a.localeCompare(b);
+                if (ia === -1) return 1;
+                if (ib === -1) return -1;
+                return ia - ib;
+            });
+            cats.forEach(cat => groups[cat].sort((a,b) => (a.name||"").localeCompare(b.name||"")));
+
+            // Preserve current selection
+            const current = cropSelect.value;
+
+            let htmlOpt = '<option value="">-- Sélectionner --</option>';
+            cats.forEach(cat => {
+                htmlOpt += `<optgroup label="${cat}">`;
+                groups[cat].forEach(c => {
+                    const tag = c.category ? ` [${shortCatTag(c.category)}]` : "";
+                    htmlOpt += `<option value="${c.id}">${c.name}${tag}</option>`;
+                });
+                htmlOpt += '</optgroup>';
+            });
+
+            cropSelect.innerHTML = htmlOpt;
+
+            if (current) cropSelect.value = current;
+        }
+
+        function shortCatTag(category) {
+            const map = {
+                "Maraîchage": "Mara",
+                "Arboriculture": "Arbo",
+                "Grandes cultures": "GC",
+                "Fourragères & Grandes cultures": "Four"
+            };
+            return map[category] || category;
+        }
+
+        function initCalculator() {
+            // Calculator initialization
+            const efficiencySlider = document.getElementById('efficiency');
+            const efficiencyValue = document.getElementById('efficiencyValue');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const saveBtn = document.getElementById('saveCalculation');
+
+            // Advanced fields
+            const climateSelect = document.getElementById('climate');
+            const etoInput = document.getElementById('eto');
+            const cropSelect = document.getElementById('cropType');
+            const kcStage = document.getElementById('kcStage');
+
+            // Build grouped crop options (with tags)
+            buildCropOptions();
+
+            if (efficiencySlider && efficiencyValue) {
+                efficiencySlider.addEventListener('input', function() {
+                    efficiencyValue.textContent = this.value + '%';
+                });
+            }
+
+            // Auto-fill ET0 from climate (only if user has not typed a value)
+            if (climateSelect && etoInput) {
+                climateSelect.addEventListener('change', function() {
+                    if (etoInput.value === '' || etoInput.value == null) {
+                        etoInput.value = getDefaultEto(this.value).toFixed(1);
+                    }
+                });
+            }
+
+            // Adapt Kc stage options to the selected crop
+            function refreshKcOptions() {
+                if (!cropSelect || !kcStage) return;
+                const cropId = parseInt(cropSelect.value);
+                const crop = sampleData.crops.find(c => c.id === cropId);
+                const kcLen = (crop && Array.isArray(crop.kc)) ? crop.kc.length : 0;
+
+                // Options values 0..3 correspond to stages; disable those not available
+                Array.from(kcStage.options).forEach(opt => {
+                    if (opt.value === 'avg') return;
+                    const idx = parseInt(opt.value);
+                    opt.disabled = !(kcLen > idx);
+                });
+
+                // If current selection is invalid, revert to avg
+                if (kcStage.value !== 'avg') {
+                    const idx = parseInt(kcStage.value);
+                    if (!(kcLen > idx)) kcStage.value = 'avg';
+                }
+            }
+
+            if (cropSelect) {
+                cropSelect.addEventListener('change', refreshKcOptions);
+                refreshKcOptions();
+            }
+
+            const systemSelectEl = document.getElementById('irrigationSystem');
+            if (systemSelectEl) {
+                systemSelectEl.addEventListener('change', applySystemPreset);
+                applySystemPreset();
+            }
+
+            if (calculateBtn) {
+                calculateBtn.addEventListener('click', performCalculation);
+            }
+
+            if (saveBtn) {
+                saveBtn.addEventListener('click', saveCalculation);
+            }
+        }
+
+        function initEquipment() {
+            // Equipment catalog initialization
+            const searchInput = document.getElementById('equipmentSearch');
+            const filterSelect = document.getElementById('equipmentFilter');
+            const clearSearchBtn = document.getElementById('clearEquipmentSearch');
+            const clearProjectBtn = document.getElementById('clearProject');
+            const saveProjectBtn = document.getElementById('saveProject');
+            
+            let projectItems = [];
+            let projectTotal = 0;
+            
+            // Equipment search functionality
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    filterEquipment();
+                });
+            }
+            
+            if (filterSelect) {
+                filterSelect.addEventListener('change', filterEquipment);
+            }
+            
+            if (clearSearchBtn) {
+                clearSearchBtn.addEventListener('click', function() {
+                    searchInput.value = '';
+                    filterEquipment();
+                });
+            }
+            
+            // Add to project functionality - using event delegation
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.add-to-project')) {
+                    const button = e.target.closest('.add-to-project');
+                    const itemId = parseInt(button.getAttribute('data-id'));
+                    const item = sampleData.equipment.find(e => e.id === itemId);
+                    
+                    if (item) {
+                        addToProject(item);
+                    }
+                }
+                
+                if (e.target.closest('.remove-item')) {
+                    const button = e.target.closest('.remove-item');
+                    const index = parseInt(button.getAttribute('data-index'));
+                    removeFromProject(index);
+                }
+            });
+            
+            if (clearProjectBtn) {
+                clearProjectBtn.addEventListener('click', function() {
+                    projectItems = [];
+                    projectTotal = 0;
+                    updateProjectDisplay();
+                });
+            }
+            
+            if (saveProjectBtn) {
+                saveProjectBtn.addEventListener('click', saveProject);
+            }
+            
+            // Equipment filtering function
+            function filterEquipment() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const filterType = filterSelect.value;
+                
+                document.querySelectorAll('.equipment-item').forEach(item => {
+                    const itemName = item.querySelector('.card-title').textContent.toLowerCase();
+                    const itemType = item.getAttribute('data-type');
+                    
+                    const matchesSearch = searchTerm === '' || itemName.includes(searchTerm);
+                    const matchesFilter = filterType === 'all' || itemType === filterType;
+                    
+                    item.style.display = (matchesSearch && matchesFilter) ? 'block' : 'none';
+                });
+            }
+            
+            // Project management functions
+            function addToProject(item) {
+                projectItems.push({...item}); // Clone the item
+                projectTotal += item.price;
+                updateProjectDisplay();
+            }
+            
+            function updateProjectDisplay() {
+                const projectContainer = document.getElementById('projectEquipment');
+                const totalElement = document.getElementById('projectTotal');
+                
+                if (projectItems.length === 0) {
+                    projectContainer.innerHTML = '<p class="text-muted">Aucun équipement sélectionné</p>';
+                } else {
+                    let html = '<div class="list-group">';
+                    projectItems.forEach((item, index) => {
+                        html += `
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge badge-custom me-2">${item.type}</span>
+                                    ${item.name}
+                                </div>
+                                <div>
+                                    <span class="me-3">${item.price.toFixed(2)} €</span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" data-index="${index}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    projectContainer.innerHTML = html;
+                }
+                
+                totalElement.textContent = projectTotal.toFixed(2);
+            }
+            
+            function removeFromProject(index) {
+                if (index >= 0 && index < projectItems.length) {
+                    projectTotal -= projectItems[index].price;
+                    projectItems.splice(index, 1);
+                    updateProjectDisplay();
+                }
+            }
+            
+            function saveProject() {
+                if (projectItems.length === 0) {
+                    alert('Veuillez ajouter des équipements au projet avant de sauvegarder.');
+                    return;
+                }
+                
+                const project = {
+                    date: new Date().toLocaleDateString(),
+                    items: [...projectItems],
+                    total: projectTotal
+                };
+                
+                AppState.userData.savedProjects.push(project);
+                
+                // Save to localStorage
+                try {
+                    localStorage.setItem('irrigationProjects', JSON.stringify(AppState.userData.savedProjects));
+                } catch (e) {
+                    console.error('Error saving to localStorage:', e);
+                }
+                
+                alert(`Projet sauvegardé ! Total: ${projectTotal.toFixed(2)} €`);
+            }
+            
+            // Load saved projects from localStorage
+            try {
+                const saved = localStorage.getItem('irrigationProjects');
+                if (saved) {
+                    AppState.userData.savedProjects = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Error loading from localStorage:', e);
+            }
+        }
+
+        // =============================================
+        // UTILITY FUNCTIONS
+        // =============================================
+        
+        
+        function getDefaultEto(climate) {
+            // Valeurs indicatives (mm/j) - à affiner selon région / saison
+            const map = {
+                'Méditerranéen': 4.5,
+                'Semi-aride': 5.5,
+                'Saharien': 7.0,
+                'Montagnard': 4.0
+            };
+            return map[climate] ?? 5.0;
+        }
+
+        function getSoilEventMaxMm(soilType) {
+            // Seuils indicatifs de lame d'eau max par irrigation (mm) pour limiter ruissellement/percolation
+            const s = (soilType || '').toLowerCase();
+            if (s.includes('sable')) return 15;
+            if (s.includes('limon')) return 25;
+            if (s.includes('argile')) return 35;
+            return 25;
+        }
+
+        
+        function formatSystem(system) {
+            const map = { drip: 'Goutte-à-goutte', pivot: 'Pivot (aspersion)', sprinkler: 'Aspersion', surface: 'Surface (gravitaire)' };
+            return map[system] || system;
+        }
+
+        function avg(arr) {
+            if (!Array.isArray(arr) || arr.length === 0) return NaN;
+            return arr.reduce((a,b)=>a+b,0) / arr.length;
+        }
+
+
+        function hazenWilliamsHeadlossMeters(Qm3h, Lm, Dmm, C) {
+            // Hazen-Williams (SI): h_f = 10.67 * L * Q^1.852 / (C^1.852 * D^4.871)
+            // Q en m3/s, D en m
+            if (!(Qm3h > 0) || !(Lm > 0) || !(Dmm > 0) || !(C > 0)) return 0;
+            const Q = Qm3h / 3600;
+            const D = Dmm / 1000;
+            return 10.67 * Lm * Math.pow(Q, 1.852) / (Math.pow(C, 1.852) * Math.pow(D, 4.871));
+        }
+
+        function velocityMs(Qm3h, Dmm) {
+            if (!(Qm3h > 0) || !(Dmm > 0)) return 0;
+            const Q = Qm3h / 3600;
+            const D = Dmm / 1000;
+            const A = Math.PI * Math.pow(D/2, 2);
+            return Q / A;
+        }
+
+function performCalculation() {
+            const cropSelect = document.getElementById('cropType');
+            const areaInput = document.getElementById('area');
+            const efficiencyInput = document.getElementById('efficiency');
+            const soilSelect = document.getElementById('soilType');
+            const climateSelect = document.getElementById('climate');
+            const freqInput = document.getElementById('irrigationFrequency');
+            const systemSelect = document.getElementById('irrigationSystem');
+
+            // Advanced
+            const useLegacy = document.getElementById('useLegacyWaterNeed')?.checked;
+            const etoInput = document.getElementById('eto');
+            const kcStage = document.getElementById('kcStage');
+
+            // Build grouped crop options (with tags)
+            buildCropOptions();
+            const rainInput = document.getElementById('rainEffective');
+            const sectorsInput = document.getElementById('sectors');
+            const hoursPerSectorInput = document.getElementById('hoursPerSector');
+            const emitterFlowInput = document.getElementById('emitterFlow');
+            const rowSpacingInput = document.getElementById('rowSpacing');
+            const emitterSpacingInput = document.getElementById('emitterSpacing');
+
+            if (!cropSelect.value) {
+                alert('Veuillez sélectionner une culture');
+                return;
+            }
+
+            if (!areaInput.value || parseFloat(areaInput.value) <= 0) {
+                alert('Veuillez entrer une superficie valide');
+                return;
+            }
+
+            const cropId = parseInt(cropSelect.value);
+            const crop = sampleData.crops.find(c => c.id === cropId);
+            const areaHa = parseFloat(areaInput.value);
+            const efficiency = parseInt(efficiencyInput.value) / 100;
+            const soilType = soilSelect?.value || '';
+            const climate = climateSelect?.value || '';
+            const frequencyDays = Math.max(1, parseFloat(freqInput?.value || 1));
+            const irrigationSystem = systemSelect?.value || 'drip';
+
+            // ET0 / Kc
+            const eto = (etoInput && etoInput.value !== '') ? parseFloat(etoInput.value) : getDefaultEto(climate);
+            const rainEff = Math.max(0, parseFloat(rainInput?.value || 0));
+
+            let kc = avg(crop.kc);
+            if (kcStage && kcStage.value !== 'avg') {
+                const idx = parseInt(kcStage.value);
+                if (!Number.isNaN(idx) && crop.kc[idx] != null) kc = crop.kc[idx];
+            }
+
+            // Besoin net journalier (mm/j)
+            // ETc = ET0*Kc ; Besoin net = ETc - pluie efficace
+            let netMmPerDay = Math.max(0, (eto * kc) - rainEff);
+
+            // Besoin brut (mm/j) = net / efficacité
+            let grossMmPerDay = netMmPerDay / Math.max(0.5, efficiency);
+
+            // Option : besoins fixes (hérités) si l'utilisateur le souhaite
+            // waterNeed (m3/ha) sur la saison -> converti en mm/j équivalent
+            if (useLegacy) {
+                const seasonM3PerHa = crop.waterNeed; // m3/ha/saison
+                const seasonMm = seasonM3PerHa / 10; // 1 mm sur 1 ha = 10 m3
+                const legacyGrossMmPerDay = (seasonMm / crop.duration) / Math.max(0.5, efficiency);
+                grossMmPerDay = legacyGrossMmPerDay;
+            }
+
+            // Volumes
+            const areaM2 = areaHa * 10000;
+            const dailyGrossM3 = (grossMmPerDay / 1000) * areaM2; // mm -> m
+            const seasonGrossM3 = dailyGrossM3 * crop.duration;
+
+            // Sectorisation / temps de pompage
+            const sectors = Math.max(1, parseInt(sectorsInput?.value || 1));
+            const hoursPerSector = Math.max(0.25, parseFloat(hoursPerSectorInput?.value || 2));
+            const totalPumpHoursPerDay = hoursPerSector * sectors;
+            const requiredFlowM3h = dailyGrossM3 / totalPumpHoursPerDay;
+
+            // Volume par irrigation (selon fréquence)
+            const eventGrossM3 = dailyGrossM3 * frequencyDays;
+            const eventMm = grossMmPerDay * frequencyDays;
+
+            // Vérification sol (seuils indicatifs)
+            const maxEventMm = getSoilEventMaxMm(soilType);
+
+            // Dimensionnement goutteurs (si paramètres fournis)
+            const rowSpacing = parseFloat(rowSpacingInput?.value || '');
+            const emitterSpacing = parseFloat(emitterSpacingInput?.value || '');
+            const emitterFlowLh = parseFloat(emitterFlowInput?.value || 2);
+
+            let emittersTotal = null;
+            let emittersPerSector = null;
+            let flowEmittersSectorM3h = null;
+            let flowEmittersTotalM3h = null;
+
+            const hasDripGeometry = Number.isFinite(rowSpacing) && rowSpacing > 0 && Number.isFinite(emitterSpacing) && emitterSpacing > 0;
+            if (hasDripGeometry) {
+                emittersTotal = Math.round(areaM2 / (rowSpacing * emitterSpacing));
+                emittersPerSector = Math.max(1, Math.round(emittersTotal / sectors));
+                const flowSectorLh = emittersPerSector * emitterFlowLh;
+                const flowTotalLh = emittersTotal * emitterFlowLh;
+                flowEmittersSectorM3h = flowSectorLh / 1000;
+                flowEmittersTotalM3h = flowTotalLh / 1000;
+            }
+
+            // Affichage résultats principaux
+            document.getElementById('totalWaterNeed').textContent = Math.round(seasonGrossM3) + ' m³';
+            document.getElementById('requiredFlow').textContent = requiredFlowM3h.toFixed(2) + ' m³/h';
+
+            // Recommandations & alertes
+            const rec = [];
+            rec.push(`Culture: ${crop.name}`);
+            if (crop.category) rec.push(`Catégorie: ${crop.category}`);
+            rec.push(`Superficie: ${areaHa} ha`);
+            rec.push(`Durée de culture: ${crop.duration} jours`);
+            rec.push(`Système d’irrigation: ${formatSystem(irrigationSystem)}`);
+            rec.push(`Efficacité du système: ${(efficiency * 100).toFixed(0)}%`);
+
+            // Méthode utilisée
+            if (useLegacy) {
+                rec.push(`Méthode: besoins fixes (m³/ha) (mode simplifié)`);
+            } else {
+                rec.push(`Méthode: ET₀×Kc (ET₀=${eto.toFixed(1)} mm/j, Kc=${kc.toFixed(2)}, pluie efficace=${rainEff.toFixed(1)} mm/j)`);
+            }
+
+            rec.push(`Besoins bruts journaliers: ${dailyGrossM3.toFixed(1)} m³/j (≈ ${grossMmPerDay.toFixed(1)} mm/j)`);
+            rec.push(`Arrosage: ${frequencyDays.toFixed(0)} jour(s) → ${eventGrossM3.toFixed(1)} m³/irrigation (≈ ${eventMm.toFixed(1)} mm)`);
+            rec.push(`Sectorisation: ${sectors} secteur(s) × ${hoursPerSector.toFixed(2)} h/sect/j → ${totalPumpHoursPerDay.toFixed(2)} h de pompage/jour`);
+            rec.push(`Débit pompe requis (moyen): ${requiredFlowM3h.toFixed(2)} m³/h (≈ ${(requiredFlowM3h*1000/3600).toFixed(2)} L/s)`);
+
+            // Alerte sol
+            if (eventMm > maxEventMm + 1e-6) {
+                rec.push(`⚠️ Alerte sol: lame par irrigation (${eventMm.toFixed(1)} mm) > seuil indicatif (${maxEventMm} mm) pour "${soilType || 'sol non précisé'}". Réduire la fréquence (plus souvent) ou augmenter le nombre d'irrigations/cycles.`);
+            } else if (soilType) {
+                rec.push(`Sol: "${soilType}" → seuil indicatif ~${maxEventMm} mm/irrigation (ok).`);
+            }
+
+            // Cohérence goutteurs
+            if (hasDripGeometry) {
+                rec.push(`Goutteurs (estimation): ~${emittersTotal.toLocaleString('fr-FR')} goutteurs au total (≈ ${emittersPerSector.toLocaleString('fr-FR')} / secteur)`);
+                rec.push(`Débit goutteurs: total ≈ ${flowEmittersTotalM3h.toFixed(2)} m³/h ; par secteur ≈ ${flowEmittersSectorM3h.toFixed(2)} m³/h`);
+
+                const diff = Math.abs(flowEmittersSectorM3h - requiredFlowM3h) / Math.max(requiredFlowM3h, 0.0001);
+                if (diff > 0.25) {
+                    rec.push(`⚠️ Incohérence possible: le débit "goutteurs/secteur" (${flowEmittersSectorM3h.toFixed(2)} m³/h) s'écarte du débit requis (${requiredFlowM3h.toFixed(2)} m³/h). Ajuster: nombre de secteurs, heures/secteur, débit goutteur, ou espacements.`);
+                } else {
+                    rec.push(`✅ Cohérence: débit goutteurs/secteur proche du débit requis.`);
+                }
+            } else {
+                rec.push(`Astuce: renseignez "espacement rangs" + "espacement goutteurs" pour estimer le nombre de goutteurs et vérifier la cohérence hydraulique.`);
+            }
+
+            // Conseils filtration/pression (généraux)
+            rec.push(`Filtration: prévoir un filtre adapté (souvent 120 mesh en goutte-à-goutte) + rinçage régulier, surtout si eau chargée.`);
+            rec.push(`Pression: vérifier que la pompe couvre la hauteur manométrique + pertes de charge + pression au goutteur (souvent 0.8–1.5 bar selon matériel).`);
+
+
+
+            // =========================
+            // Dimensionnement pression (estimation)
+            // =========================
+            const elevation = parseFloat(document.getElementById('elevation')?.value || 0) || 0;
+            const emitterPressureBar = parseFloat(document.getElementById('emitterPressureBar')?.value || 1.0) || 1.0;
+            const C = parseFloat(document.getElementById('hazenC')?.value || 150) || 150;
+            const mainL = parseFloat(document.getElementById('mainLength')?.value || 0) || 0;
+            const mainD = parseFloat(document.getElementById('mainDiam')?.value || 0) || 0;
+            const subL = parseFloat(document.getElementById('subLength')?.value || 0) || 0;
+            const subD = parseFloat(document.getElementById('subDiam')?.value || 0) || 0;
+            const latL = parseFloat(document.getElementById('lateralLength')?.value || 0) || 0;
+            const latD = parseFloat(document.getElementById('lateralDiam')?.value || 0) || 0;
+            const filterLoss = parseFloat(document.getElementById('filterLoss')?.value || 0) || 0;
+            const fittingsLoss = parseFloat(document.getElementById('fittingsLoss')?.value || 0) || 0;
+            const lateralsPerSector = Math.max(1, parseInt(document.getElementById('lateralsPerSector')?.value || 1));
+
+            // Choix du débit de calcul (par secteur en fonctionnement)
+            const sectorFlowM3h = (flowEmittersSectorM3h != null) ? flowEmittersSectorM3h : requiredFlowM3h;
+            const lateralFlowM3h = sectorFlowM3h / lateralsPerSector;
+
+            // Pertes de charge: principal + secondaire à Q secteur ; latéral à débit moyen ~0.35*Q latéral
+            const hfMain = hazenWilliamsHeadlossMeters(sectorFlowM3h, mainL, mainD, C);
+            const hfSub  = hazenWilliamsHeadlossMeters(sectorFlowM3h, subL, subD, C);
+            const hfLat  = hazenWilliamsHeadlossMeters(lateralFlowM3h * 0.35, latL, latD, C);
+
+            const emitterHeadM = emitterPressureBar * 10.197; // 1 bar ≈ 10.197 mCE
+            const totalHeadM = elevation + filterLoss + fittingsLoss + hfMain + hfSub + hfLat + emitterHeadM;
+            const pumpPressureBar = totalHeadM / 10.197;
+
+            // Vitesse (indication)
+            const vMain = velocityMs(sectorFlowM3h, mainD);
+            const vSub  = velocityMs(sectorFlowM3h, subD);
+
+            // Affichage bloc hydraulique si au moins une conduite est renseignée (ou pertes/pression)
+            const showHydraulic = (mainL>0 && mainD>0) || (subL>0 && subD>0) || (latL>0 && latD>0) || (filterLoss>0) || (fittingsLoss>0) || (emitterPressureBar>0) || (elevation>0);
+            const hydraulicRow = document.getElementById('hydraulicResults');
+            if (hydraulicRow) hydraulicRow.style.display = showHydraulic ? 'block' : 'none';
+
+            if (showHydraulic) {
+                const elHead = document.getElementById('pumpHead');
+                const elPress = document.getElementById('pumpPressure');
+                if (elHead) elHead.textContent = totalHeadM.toFixed(1) + ' mCE';
+                if (elPress) elPress.textContent = pumpPressureBar.toFixed(2) + ' bar';
+
+                rec.push(`Hauteur manométrique estimée (HMT): ${totalHeadM.toFixed(1)} mCE (≈ ${pumpPressureBar.toFixed(2)} bar)`);
+                rec.push(`Détails pertes: principal ${hfMain.toFixed(2)} m, secondaire ${hfSub.toFixed(2)} m, latéral ${hfLat.toFixed(2)} m, filtre ${filterLoss.toFixed(1)} m, accessoires ${fittingsLoss.toFixed(1)} m, hauteur ${elevation.toFixed(1)} m, pression goutteur ${emitterHeadM.toFixed(1)} m`);
+
+                if (mainD>0 && vMain>2.0) rec.push(`⚠️ Vitesse principale élevée: ${vMain.toFixed(2)} m/s. Risque de pertes importantes/coup de bélier → augmenter diamètre ou sectoriser.`);
+                if (subD>0 && vSub>2.0) rec.push(`⚠️ Vitesse secondaire élevée: ${vSub.toFixed(2)} m/s. Ajuster diamètre/sectorisation.`);
+            }
+
+            const recommendationsList = document.getElementById('recommendations');
+            recommendationsList.innerHTML = rec.map(r => `<li>${r}</li>`).join('');
+
+            document.getElementById('calculationResults').style.display = 'block';
+
+            // Save to recent calculations (résumé)
+            const calculation = {
+                date: new Date().toLocaleDateString(),
+                crop: crop.name,
+                area: areaHa,
+                waterNeed: Math.round(seasonGrossM3),
+                flow: requiredFlowM3h.toFixed(2),
+                method: useLegacy ? 'legacy' : 'eto_kc',
+                eto: eto.toFixed(1),
+                kc: kc.toFixed(2),
+                sectors,
+                hoursPerSector: hoursPerSector.toFixed(2)
+            };
+
+            AppState.userData.calculations.unshift(calculation);
+            if (AppState.userData.calculations.length > 5) AppState.userData.calculations.pop();
+
+            try {
+                localStorage.setItem('irrigationCalculations', JSON.stringify(AppState.userData.calculations));
+            } catch (e) {
+                console.error('Error saving calculations:', e);
+            }
+        }
+
+        function saveCalculation() {
+            // The calculation is already saved in performCalculation()
+            alert('Calcul enregistré dans l\'historique');
+        }
+
+        function highlightSearchTerms(query) {
+            if (!query.trim()) return;
+            
+            const contentElement = document.getElementById('content');
+            if (!contentElement) return;
+            
+            // Remove existing highlights first
+            const existingHighlights = contentElement.querySelectorAll('mark');
+            existingHighlights.forEach(el => {
+                const parent = el.parentNode;
+                parent.replaceChild(document.createTextNode(el.textContent), el);
+                parent.normalize();
+            });
+            
+            // Create a simple highlight
+            const text = contentElement.textContent || contentElement.innerText;
+            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            
+            // Simple approach: wrap matching text in mark tags
+            const walker = document.createTreeWalker(
+                contentElement,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+            
+            const nodes = [];
+            let node;
+            while (node = walker.nextNode()) {
+                nodes.push(node);
+            }
+            
+            nodes.forEach(textNode => {
+                if (regex.test(textNode.textContent)) {
+                    const span = document.createElement('mark');
+                    span.innerHTML = textNode.textContent.replace(regex, '<mark>$1</mark>');
+                    const newSpan = document.createElement('span');
+                    newSpan.innerHTML = span.innerHTML;
+                    textNode.parentNode.replaceChild(newSpan, textNode);
+                }
+            });
+        }
+
+        function clearSearchHighlights() {
+            const contentElement = document.getElementById('content');
+            if (!contentElement) return;
+            
+            const marks = contentElement.querySelectorAll('mark');
+            marks.forEach(mark => {
+                const text = document.createTextNode(mark.textContent);
+                mark.parentNode.replaceChild(text, mark);
+            });
+        }
+
+        
+        // =============================================
+        // LOGO PERSONNALISABLE (clic)
+        // =============================================
+        function initLogoCustomization() {
+            const img = document.getElementById('logo-img');
+            const input = document.getElementById('logo-file');
+            if (!img || !input) return;
+
+            const stored = localStorage.getItem('irricalc_logo');
+            if (stored && stored.startsWith('data:image')) img.src = stored;
+
+            img.style.cursor = 'pointer';
+            img.title = "Cliquer pour changer le logo (stocké dans ce navigateur)";
+            img.addEventListener('click', () => input.click());
+
+            input.addEventListener('change', () => {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/')) return alert("Veuillez choisir une image.");
+                const reader = new FileReader();
+                reader.onload = () => {
+                    img.src = reader.result;
+                    try { localStorage.setItem('irricalc_logo', reader.result); } catch(e) {}
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // =============================================
+        // GUIDE (modal)
+        // =============================================
+        function openGuide() {
+            const el = document.getElementById('guideModal');
+            if (!el) return;
+            const modal = new bootstrap.Modal(el);
+            modal.show();
+        }
+
+        function copyGuideToClipboard() {
+            const el = document.getElementById('guide-content');
+            const text = (el?.innerText || el?.textContent || '').trim();
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => alert('Guide copié ✅')).catch(() => alert('Copie impossible'));
+            } else alert('Copie impossible');
+        }
+
+        function generateGuidePDF() {
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+                doc.text("IrriCalc Pro — Guide utilisateur", 40, 50);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+
+                const el = document.getElementById('guide-content');
+                const text = (el?.innerText || el?.textContent || '').replace(/\s+\n/g, '\n').trim();
+
+                const margin = 40;
+                const pageW = doc.internal.pageSize.getWidth();
+                const maxW = pageW - margin * 2;
+
+                const lines = doc.splitTextToSize(text, maxW);
+                let y = 80;
+                for (const line of lines) {
+                    if (y > 780) { doc.addPage(); y = 50; }
+                    doc.text(line, margin, y);
+                    y += 14;
+                }
+                doc.setFontSize(9);
+                doc.text("M.Sc Adlane Belouam — Inoiatech Biocybernétiques — Algérie", margin, 820);
+                doc.save("IrriCalcPro_Guide_Utilisateur.pdf");
+            } catch (e) {
+                console.error(e);
+                alert("Impossible de générer le PDF du guide (jsPDF).");
+            }
+        }
+
+        // =============================================
+        // EFFACEMENT DES DONNÉES ENREGISTRÉES
+        // =============================================
+        
+        function deleteCalculation(id) {
+            const list = AppState.userData.calculations || [];
+            if (!list.length) return;
+
+            // id may be number or string
+            const idx = list.findIndex(x => String(x.id) === String(id));
+            if (idx === -1) return;
+
+            if (!confirm("Supprimer ce calcul ?")) return;
+
+            list.splice(idx, 1);
+            AppState.userData.calculations = list;
+            try { localStorage.setItem('irrigationCalculations', JSON.stringify(list)); } catch(e) {}
+            loadPage('dashboard');
+        }
+
+        function clearAllCalculations() {
+            if (!confirm("Effacer TOUT l’historique des calculs ?")) return;
+            AppState.userData.calculations = [];
+            try { localStorage.removeItem('irrigationCalculations'); } catch(e) {}
+            loadPage('dashboard');
+        }
+
+        
+        function deleteProject(id) {
+            const list = AppState.userData.savedProjects || [];
+            if (!list.length) return;
+            const idx = list.findIndex(x => String(x.id) === String(id));
+            if (idx === -1) return;
+            if (!confirm("Supprimer ce projet équipements ?")) return;
+            list.splice(idx, 1);
+            AppState.userData.savedProjects = list;
+            try { localStorage.setItem('irrigationProjects', JSON.stringify(list)); } catch(e) {}
+            loadPage('dashboard');
+        }
+
+        function clearAllProjects() {
+            if (!confirm("Effacer TOUS les projets équipements enregistrés ?")) return;
+            AppState.userData.savedProjects = [];
+            try { localStorage.removeItem('irrigationProjects'); } catch(e) {}
+            loadPage('dashboard');
+        }
+
+        function loadSavedUserData() {
+            try {
+                const c = localStorage.getItem('irrigationCalculations');
+                if (c) AppState.userData.calculations = JSON.parse(c) || [];
+            } catch(e) { AppState.userData.calculations = []; }
+
+            try {
+                const p = localStorage.getItem('irrigationProjects');
+                if (p) AppState.userData.savedProjects = JSON.parse(p) || [];
+            } catch(e) { AppState.userData.savedProjects = []; }
+        }
+
+
+        
+        // =============================================
+        // PRÉRÉGLAGES SELON SYSTÈME D’IRRIGATION
+        // =============================================
+        function getSystemDefaults(system) {
+            const map = {
+                drip:      { eff: 90, showDrip: true },
+                pivot:     { eff: 80, showDrip: false },
+                sprinkler: { eff: 75, showDrip: false },
+                surface:   { eff: 60, showDrip: false }
+            };
+            return map[system] || map.drip;
+        }
+
+        function applySystemPreset() {
+            const sys = document.getElementById('irrigationSystem');
+            const eff = document.getElementById('efficiency');
+            const effVal = document.getElementById('efficiencyValue');
+            const dripBox = document.getElementById('dripGeometryWrap') || document.getElementById('dripGeometryBox');
+            if (!sys || !eff) return;
+
+            const preset = getSystemDefaults(sys.value);
+
+            // Si l'utilisateur n'a pas touché au slider (ou valeur vide), appliquer une valeur recommandée
+            const current = parseInt(eff.value || '0', 10);
+            if (!Number.isFinite(current) || current < 30 || current > 99) {
+                eff.value = preset.eff;
+            } else {
+                // si l'utilisateur veut suivre le preset, il peut remettre via bouton reset (future)
+            }
+            if (effVal) effVal.textContent = eff.value + '%';
+
+            // Masquer / afficher la géométrie goutte-à-goutte
+            if (dripBox) {
+                dripBox.style.display = preset.showDrip ? '' : 'none';
+            }
+
+            // Désactiver champs goutteurs si non drip
+            const ids = ['emitterFlow','rowSpacing','emitterSpacing'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = !preset.showDrip;
+            });
+        }
+
+        // =============================================
+        // EXPORT / IMPORT DES DONNÉES UTILISATEUR (JSON)
+        // =============================================
+        function exportUserData() {
+            const payload = {
+                app: "IrriCalc Pro",
+                exportedAt: new Date().toISOString(),
+                calculations: AppState.userData.calculations || [],
+                savedProjects: AppState.userData.savedProjects || []
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "IrriCalcPro_export.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        function triggerImportUserData() {
+            const input = document.getElementById('importUserDataFile');
+            if (input) input.click();
+        }
+
+        function handleImportUserData(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (!data || typeof data !== 'object') throw new Error("Format invalide");
+                    const calcs = Array.isArray(data.calculations) ? data.calculations : [];
+                    const projects = Array.isArray(data.savedProjects) ? data.savedProjects : [];
+
+                    // Merge simple : on ajoute en évitant les doublons par id
+                    const existingC = AppState.userData.calculations || [];
+                    const mapC = new Map(existingC.map(x => [String(x.id), x]));
+                    calcs.forEach(x => {
+                        if (!x.id) x.id = Date.now() + Math.floor(Math.random()*1000);
+                        mapC.set(String(x.id), x);
+                    });
+                    AppState.userData.calculations = Array.from(mapC.values());
+
+                    const existingP = AppState.userData.savedProjects || [];
+                    const mapP = new Map(existingP.map(x => [String(x.id), x]));
+                    projects.forEach(x => {
+                        if (!x.id) x.id = Date.now() + Math.floor(Math.random()*1000);
+                        mapP.set(String(x.id), x);
+                    });
+                    AppState.userData.savedProjects = Array.from(mapP.values());
+
+                    localStorage.setItem('irrigationCalculations', JSON.stringify(AppState.userData.calculations));
+                    localStorage.setItem('irrigationProjects', JSON.stringify(AppState.userData.savedProjects));
+
+                    alert("Import réussi ✅");
+                    loadPage('dashboard');
+                } catch (e) {
+                    console.error(e);
+                    alert("Import impossible : fichier JSON non valide.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+
+        function showComingSoon() {
+            alert('Fonctionnalité en cours de développement');
+        }
+
+        // =============================================
+        // EVENT LISTENERS AND INITIALIZATION
+        // =============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedUserData();
+            initLogoCustomization();
+            // Initialize theme
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            AppState.theme = savedTheme;
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            
+            // Theme toggle
+            const guideBtn = document.getElementById('guideBtn');
+            if (guideBtn) guideBtn.addEventListener('click', openGuide);
+
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                const themeIcon = themeToggle.querySelector('i');
+                if (themeIcon) {
+                    themeIcon.className = savedTheme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+                }
+                
+                themeToggle.addEventListener('click', function() {
+                    const newTheme = AppState.theme === 'light' ? 'dark' : 'light';
+                    AppState.theme = newTheme;
+                    document.documentElement.setAttribute('data-bs-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    
+                    const icon = this.querySelector('i');
+                    if (icon) {
+                        icon.className = newTheme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
+                    }
+                });
+            }
+            
+            // Global search
+            const globalSearch = document.getElementById('globalSearch');
+            const clearSearch = document.getElementById('clearSearch');
+            
+            if (globalSearch) {
+                globalSearch.addEventListener('input', function() {
+                    AppState.searchQuery = this.value.trim();
+                    
+                    if (AppState.searchQuery) {
+                        clearSearchHighlights();
+                        setTimeout(() => highlightSearchTerms(AppState.searchQuery), 100);
+                    } else {
+                        clearSearchHighlights();
+                    }
+                });
+            }
+            
+            if (clearSearch) {
+                clearSearch.addEventListener('click', function() {
+                    if (globalSearch) {
+                        globalSearch.value = '';
+                        AppState.searchQuery = '';
+                        clearSearchHighlights();
+                    }
+                });
+            }
+            
+            // Load saved calculations from localStorage
+            try {
+                const saved = localStorage.getItem('irrigationCalculations');
+                if (saved) {
+                    AppState.userData.calculations = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Error loading calculations:', e);
+            }
+            
+            // Hashchange listener for SPA routing
+            window.addEventListener('hashchange', function() {
+                loadPage();
+            });
+            
+            // Initial page load
+            loadPage();
+            
+            // Prevent form submission
+            document.addEventListener('submit', function(e) {
+                if (e.target.tagName === 'FORM') {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // =============================================
+        // AREA FOR ADDITIONAL MODULES
+        // =============================================
+        /*
+        INSTRUCTIONS FOR ADDING NEW MODULES:
+        
+        1. Add a new navigation item in the HTML navbar section:
+           <li class="nav-item"><a class="nav-link" href="#new-module">New Module</a></li>
+        
+        2. Add a new page rendering function:
+           function renderNewModule() {
+               return `<div class="section-card">...</div>`;
+           }
+        
+        3. Register the page in the pages object:
+           pages['new-module'] = renderNewModule;
+        
+        4. If your module needs JS initialization:
+           function initNewModule() {
+               // Your initialization code
+           }
+        
+        5. Register the init function:
+           initFunctions['new-module'] = initNewModule;
+        
+        Example new module:
+        
+        function renderWeatherModule() {
+            return `
+                <div class="section-card">
+                    <div class="section-header">
+                        <h1>Météo & Irrigation</h1>
+                    </div>
+                    <div class="section-body">
+                        <p>Module de prévisions météo pour l'irrigation</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function initWeatherModule() {
+            console.log("Weather module initialized");
+        }
+        
+        // Add to objects:
+        pages['weather'] = renderWeatherModule;
+        initFunctions['weather'] = initWeatherModule;
+        */
+    </script>
+
+    <script>
+      // Enregistrement Service Worker (PWA)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration failed:', err));
+        });
+      }
+    </script>
+
+</body>
+</html>
